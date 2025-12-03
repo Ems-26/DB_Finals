@@ -1,0 +1,660 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sakura Database Systems Reviewer - Advanced</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Sakura Theme Customization */
+        :root {
+            --sakura-light: #fff0f5; /* LavenderBlush */
+            --sakura-medium: #ffe4e1; /* MistyRose */
+            --sakura-dark: #ffb7c5; /* Cherry Blossom Pink */
+            --sakura-deep: #db7093; /* PaleVioletRed */
+            --sakura-text: #4a3b40; /* Dark Brownish Gray */
+            --sakura-accent: #ff69b4; /* HotPink */
+        }
+
+        body {
+            background-color: var(--sakura-light);
+            color: var(--sakura-text);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-image: radial-gradient(#ffb7c5 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .sakura-card {
+            background-color: white;
+            border: 2px solid var(--sakura-dark);
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(255, 182, 193, 0.3), 0 2px 4px -1px rgba(255, 182, 193, 0.15);
+        }
+
+        .sakura-btn {
+            background-color: var(--sakura-dark);
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+            .sakura-btn:hover {
+                background-color: var(--sakura-deep);
+                transform: translateY(-2px);
+            }
+
+            .sakura-btn.active {
+                background-color: var(--sakura-deep);
+                box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+            }
+
+        /* Flashcard Flip Animation */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+
+        .transform-style-3d {
+            transform-style: preserve-3d;
+        }
+
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+
+        /* Code Block Styling */
+        pre {
+            background-color: #fce4ec; /* Lighter pink for code background */
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            border: 1px solid #f8bbd0;
+            color: #880e4f; /* Darker pink for readability */
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--sakura-light);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--sakura-dark);
+            border-radius: 4px;
+        }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: var(--sakura-deep);
+            }
+
+        /* Falling Petals Animation */
+        .petal {
+            position: fixed;
+            top: -10%;
+            background-color: #ffc0cb;
+            border-radius: 100% 0% 100% 0%;
+            animation: fall linear infinite;
+            z-index: -1;
+            opacity: 0.6;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+
+            100% {
+                transform: translate(100px, 100vh) rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Falling Petals Background -->
+    <div id="petals-container"></div>
+
+    <!-- Header -->
+    <header class="bg-white/90 backdrop-blur-sm sticky top-0 z-50 border-b-2 border-pink-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center">
+            <div class="flex items-center gap-3 mb-4 md:mb-0">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-pink-500" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12,2C6.48,2,2,6.48,2,12s4.48,10,10,10s10-4.48,10-10S17.52,2,12,2z M16.63,14.61c-0.23,0.31-0.51,0.59-0.82,0.82 c-0.87,0.66-1.95,1.06-3.11,1.06c-2.31,0-4.32-1.57-4.99-3.72c-0.12-0.38-0.19-0.78-0.19-1.2s0.07-0.82,0.19-1.2 c0.67-2.15,2.68-3.72,4.99-3.72c1.16,0,2.24,0.4,3.11,1.06c0.31,0.23,0.59,0.51,0.82,0.82l1.39-1.39C17.2,6.3,16.14,5.71,15,5.32 V4h-2v1.07c-0.33-0.03-0.66-0.07-1-0.07c-3.87,0-7,3.13-7,7s3.13,7,7,7c0.34,0,0.67-0.03,1-0.07V20h2v-1.32 c1.14-0.39,2.2-0.98,3.03-1.8L16.63,14.61z" />
+                </svg>
+                <h1 class="text-2xl font-bold text-pink-600 tracking-wide">Sakura<span class="text-gray-600">DB Systems</span></h1>
+            </div>
+            <nav class="flex gap-2 bg-pink-50 p-1 rounded-full border border-pink-200">
+                <button onclick="switchTab('reviewer')" id="btn-reviewer" class="sakura-btn active px-6 py-2 rounded-full font-semibold text-sm">Reviewer</button>
+                <button onclick="switchTab('flashcards')" id="btn-flashcards" class="sakura-btn px-6 py-2 rounded-full font-semibold text-sm">Flashcards</button>
+                <button onclick="switchTab('quizzes')" id="btn-quizzes" class="sakura-btn px-6 py-2 rounded-full font-semibold text-sm">Quizzes</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-5xl mx-auto w-full p-4 md:p-8">
+
+        <!-- REVIEWER SECTION -->
+        <section id="reviewer" class="block animate-fade-in">
+            <div class="mb-6 flex justify-between items-center">
+                <h2 class="text-3xl font-bold text-pink-700">Course Reviewer</h2>
+                <input type="text" id="search-reviewer" placeholder="Search terms, syntax, or definitions..." class="px-4 py-2 rounded-full border-2 border-pink-200 focus:outline-none focus:border-pink-400 w-64" onkeyup="filterReviewer()">
+            </div>
+            <div id="reviewer-content" class="space-y-8">
+                <!-- Content will be injected by JS -->
+            </div>
+        </section>
+
+        <!-- FLASHCARDS SECTION -->
+        <section id="flashcards" class="hidden">
+            <div class="flex flex-col items-center justify-center min-h-[60vh]">
+                <h2 class="text-3xl font-bold text-pink-700 mb-8">Flashcards</h2>
+
+                <div class="relative w-full max-w-2xl aspect-video perspective-1000 cursor-pointer group" onclick="flipCard()">
+                    <div id="card-inner" class="relative w-full h-full text-center transition-transform duration-700 transform-style-3d shadow-xl rounded-2xl">
+                        <!-- Front -->
+                        <div class="absolute w-full h-full backface-hidden bg-white border-4 border-pink-200 rounded-2xl flex flex-col items-center justify-center p-8">
+                            <span class="text-pink-400 font-bold uppercase tracking-widest text-sm mb-4">Term / Syntax</span>
+                            <h3 id="card-front" class="text-3xl md:text-4xl font-bold text-gray-800"></h3>
+                            <p class="mt-4 text-pink-400 text-sm animate-pulse">Tap to flip</p>
+                        </div>
+                        <!-- Back -->
+                        <div class="absolute w-full h-full backface-hidden rotate-y-180 bg-pink-50 border-4 border-pink-300 rounded-2xl flex flex-col items-center justify-center p-8 overflow-y-auto">
+                            <span class="text-pink-400 font-bold uppercase tracking-widest text-sm mb-4">Definition / Description</span>
+                            <p id="card-back" class="text-lg md:text-xl text-gray-700 leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex gap-4 mt-8">
+                    <button onclick="prevCard()" class="sakura-btn px-6 py-3 rounded-full flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                        Previous
+                    </button>
+                    <span id="card-counter" class="flex items-center font-bold text-pink-600 bg-white px-4 py-2 rounded-full shadow-sm">0 / 0</span>
+                    <button onclick="nextCard()" class="sakura-btn px-6 py-3 rounded-full flex items-center gap-2">
+                        Next
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- QUIZZES SECTION -->
+        <section id="quizzes" class="hidden">
+            <div class="max-w-3xl mx-auto">
+                <div class="flex justify-between items-end mb-6">
+                    <div>
+                        <h2 class="text-3xl font-bold text-pink-700">Knowledge Check</h2>
+                        <p class="text-gray-600 mt-2">Identify the exact term, syntax, or operator from its description.</p>
+                    </div>
+                    <button onclick="restartQuiz()" class="text-sm text-pink-500 hover:text-pink-700 font-semibold underline">Restart Quiz</button>
+                </div>
+
+                <div id="quiz-container" class="sakura-card p-8 min-h-[400px]">
+                    <div id="quiz-question-view">
+                        <div class="flex justify-between items-center mb-6">
+                            <span class="text-sm font-bold text-pink-500 uppercase tracking-wider">Question <span id="q-current">1</span> of <span id="q-total">10</span></span>
+                            <span class="bg-pink-100 text-pink-800 text-xs font-semibold px-2.5 py-0.5 rounded border border-pink-200">Score: <span id="q-score">0</span></span>
+                        </div>
+
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2 leading-relaxed">Identify the term that matches the following description:</h3>
+                        <p id="q-text" class="text-2xl font-bold text-pink-800 mb-8 bg-pink-50 p-3 rounded-lg border border-pink-200"></p>
+
+                        <div id="q-options" class="space-y-3">
+                            <!-- Options injected here -->
+                        </div>
+                    </div>
+
+                    <div id="quiz-result-view" class="hidden text-center py-10">
+                        <div class="mb-6">
+                            <svg class="w-20 h-20 text-pink-500 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <h3 class="text-3xl font-bold text-gray-800">Quiz Completed!</h3>
+                        </div>
+                        <p class="text-xl text-gray-600 mb-8">You scored <span id="final-score" class="font-bold text-pink-600 text-2xl">0</span> out of <span id="final-total" class="font-bold text-gray-800">0</span></p>
+                        <button onclick="restartQuiz()" class="sakura-btn px-8 py-3 rounded-full text-lg font-bold shadow-lg">Try Again</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white/50 border-t border-pink-200 mt-12 py-6 text-center text-gray-500 text-sm">
+        <p>Advanced Database Systems Reviewer • Sakura Theme Edition</p>
+    </footer>
+
+    <script>
+        // --- DATA SOURCE (Extracted exactly from PDF, including syntax/examples) ---
+        const databaseData = {
+            "Components of Database System": [
+                { term: "Database", def: "An organized collection of structured information or data, typically stored electronically in a computer system. Controlled by a Database Management System (DBMS). Together with the DBMS and associated applications, it forms a database system." },
+                { term: "Database Management System (DBMS)", def: "Serves as an interface between the database and its end-users or programs. Allows users to retrieve, update, and manage information. Facilitates oversight and control, enabling administrative operations like performance monitoring, tuning, backup, and recovery." },
+                { term: "Database Application", def: "A set of one or more computer programs that acts as an intermediary between the user and the DBMS. Reads or modifies database data by sending database query language to the DBMS." },
+                { term: "Naive Users", def: "Interact with the system using predefined user interfaces (e.g., web or mobile applications)." },
+                { term: "Application Programmers", def: "Computer professionals who write application programs." },
+                { term: "Sophisticated Users", def: "Interact with the system without writing programs, using a database query language." },
+                { term: "Centralized Database System", def: "Supports data located at a single site." },
+                { term: "Distributed Database System", def: "A collection of multiple interconnected databases spread physically across various locations." },
+                { term: "Structured Data", def: "Data stored in relational databases with a predefined format or schema." },
+                { term: "Unstructured Data", def: "Data in its original (raw) state that can come in all shapes and sizes." },
+                { term: "Semi-structured Data", def: "Individual data items of the same type may have different sets of attributes, containing semantic tags without a predefined schema." }
+            ],
+            "Types of DBMS & SQL Extensions": [
+                { term: "SQL (Structured Query Language)", def: "A computer language for storing, manipulating, and retrieving data stored in a relational database." },
+                { term: "NoSQL", def: "Stands for 'Not only SQL,' used to describe a new generation of DBMS that isn't based on the traditional relational database model. Features a dynamic schema for unstructured data." },
+                { term: "NewSQL", def: "Incorporates concepts and principles of both SQL and NoSQL systems. Combines the reliability of SQL with the speed and performance of NoSQL." },
+                { term: "Object-Oriented Database", def: "Stores objects rather than data as individual relations. Uses object-oriented languages like C++, Java, and C#. Objects can have inheritance relationships." },
+                { term: "XML (Extensible Markup Language)", def: "Designed to facilitate the exchange of structured documents. Simplifies data sharing due to its platform-independent nature." },
+                { term: "PL-SQL", def: "A combination of SQL with procedural features of programming languages. Developed by Oracle Corporation and stands for Procedural Language." },
+                { term: "T-SQL", def: "Transact-SQL; a Microsoft and Sybase extension of SQL. Adds variable declaration, transaction control, error and exception handling, and row processing." },
+                { term: "PostgreSQL", def: "An open-source object-relational database system that extends the SQL language." },
+                { term: "MySQL", def: "An open-source SQL relational database management system." },
+                { term: "SQLite", def: "A relational database management system contained in a C programming library." }
+            ],
+            "T-SQL Conditionals and Syntax": [
+                { term: "BEGIN/END", def: "Defines a set of SQL statements that execute together."},
+                { term: "DECLARE Syntax", def: "Declares a variable in SQL Server. Variable names must start with '@' followed by the name and data type.", syntax: "DECLARE @variable_name data_type [ = initial_value ];" },
+                { term: "SET or SELECT (Variable Assignment)", def: "Assigns a value(s) to a variable. Note: SELECT can assign values to multiple variables simultaneously.", syntax: "Example: SELECT @FirstVariable = 'My First Variable in SQL';" },
+                { term: "CAST", def: "Converts an expression of one data type to another.", syntax: "CAST ( expression AS data_type [ ( length ) ] )" },
+                { term: "PRINT Syntax", def: "Allows users to return a predefined message or value.", syntax: "PRINT @FirstVariable;" },
+                { term: "TRY-CATCH", def: "Consists of a try block followed by one or more catch clauses. Handles different exceptions and provides error handling." },
+                { term: "IF-ELSE", def: "Specifies a block of code to be executed if the returning condition is true; otherwise, executes the ELSE block." },
+                { term: "ELSE-IF", def: "Specifies a new condition to test if the previous returning condition is false." },
+                { term: "WHILE", def: "Loops through a block of code as long as a specified condition is true." },
+                { term: "CASE", def: "An extension of the IF-ELSE statement, allowing multiple conditions (used in SELECT statements or conditional logic)." }
+            ],
+            "CTE, Subqueries, & Views Operators": [
+                { term: "Common Table Expression (CTE)", def: "Specifies a temporary named result set. Can be defined using the WITH operator. Allows users to define tables that can be used in a particular query." },
+                { term: "Non-Recursive CTE", def: "Doesn't use repeated procedural loops/recursion. Easier to understand." },
+                { term: "Recursive CTE", def: "Uses recursion. Useful when working with hierarchical data because the CTE continues to execute until the query returns the entire hierarchy." },
+                { term: "Subquery (Inner Query)", def: "A query (SELECT statement) inside another query. Expressed inside parentheses." },
+                { term: "IN operator", def: "Allows users to match one item from any of those in the list returned by a subquery." },
+                { term: "ANY operator", def: "Returns true if any of the subquery values satisfy the condition." },
+                { term: "ALL operator", def: "Returns true if all the subquery values meet the condition." },
+                { term: "Correlated Subqueries", def: "Used to select data from a table referenced in the outer query. Cannot be executed independently. Executed repeatedly, once for each row evaluated by the outer query." },
+                { term: "EXISTS operator", def: "Used to check whether a subquery produces any rows of query results. Commonly used with correlated subqueries." },
+                { term: "View", def: "A virtual table that is constructed from other tables or views and saved as an object in the database. Has no data of its own." },
+                { term: "View Restrictions", def: "Cannot include ORDER BY clause, A reference to a temporary table or a table variable." }
+            ],
+            "Index, Transaction & Concurrency": [
+                { term: "Index", def: "Used to speed up searches/queries, resulting in high performance. Takes up spaces within the database." },
+                { term: "Single-Column Indexes", def: "Based on only one table column." },
+                { term: "Unique Indexes", def: "Does not allow any duplicate values to be inserted into the table." },
+                { term: "Composite Indexes", def: "Based on two or more columns of a table." },
+                { term: "Transaction", def: "A collection of operations that form a single logical unit of work. All operations must succeed, or all are undone (Atomicity principle)." },
+                { term: "Atomicity (ACID)", def: "All operations (SQL requests) within a transaction must be completed. If any part fails, the entire transaction is aborted." },
+                { term: "Consistency (ACID)", def: "Only valid data, following all rules and constraints, is written to the database." },
+                { term: "Isolation (ACID)", def: "Data used during a transaction's execution cannot be used by another transaction until the first one is completed." },
+                { term: "Durability (ACID)", def: "Once transaction changes are done and committed, they cannot be undone or lost." },
+                { term: "BEGIN TRANSACTION", def: "Marks the beginning of transaction execution." },
+                { term: "COMMIT", def: "Signals a successful end, allowing changes to be safely committed to the database." },
+                { term: "ROLLBACK TRANSACTION", def: "Signals an unsuccessful end, undoing any changes made by the transaction." },
+                { term: "SAVE TRANSACTION", def: "Creates a point to which a transaction can be rolled back without rolling back the entire transaction." },
+                { term: "Concurrency Control", def: "Manages simultaneous transaction execution to preserve data consistency and integrity." },
+                { term: "Lock", def: "Guarantees exclusive use of a data item." },
+                { term: "Deadlock", def: "Two transactions wait indefinitely for each other to unlock data." },
+                { term: "Dirty Read", def: "Reading data that is not yet committed." },
+                { term: "Non-Repeatable Read", def: "Reading the same row at different times yields different results." },
+                { term: "Phantom Read", def: "Executing the same query at different times yields additional rows." },
+                { term: "READ UNCOMMITTED (Isolation Level)", def: "The least restrictive isolation level. Can read modified data values that have not yet been committed (dirty reads)." },
+                { term: "READ COMMITTED (Isolation Level)", def: "Default isolation level for SQL Server. Prevents dirty reads." },
+                { term: "REPEATABLE READ (Isolation Level)", def: "Ensures that no other transactions can modify or delete data that has been read by the current transaction until it commits." },
+                { term: "SERIALIZABLE (Isolation Level)", def: "Most restrictive level. Ensures data read by one transaction cannot be updated/deleted by others, preventing phantom reads." }
+            ],
+            "Data Warehouse & Analytics": [
+                { term: "Data Warehouse", def: "A database designed to enable and support business intelligence (BI) activities, especially analytics. Optimized for data retrieval, not for transaction processing." },
+                { term: "Subject-Oriented", def: "The DW can analyze data about a particular subject or functional area." },
+                { term: "Integrated", def: "The DW creates consistency among different data types from different sources." },
+                { term: "Time-variant", def: "Data in DW represents the flow of data through time." },
+                { term: "Non-volatile", def: "Once data is in a data warehouse, it is stable and does not change." },
+                { term: "ETL", def: "Extraction, Transformation, and Loading Tools. Used for converting, summarizing, and transforming data into a unified format." },
+                { term: "Metadata", def: "Data about data. Provides the source, transformation, integration, storage, usage, relationships, and history of each data element." },
+                { term: "Star Schema", def: "A data-modeling technique used to map multi-dimensional decision support data into a relational database. Consists of Facts table and Dimension table." },
+                { term: "OLAP", def: "Online Analytical Processing. A software tool used for data analysis and reporting purposes for business decisions." },
+                { term: "OLTP", def: "Online Transaction Processing. An operational system that manages the day-to-day transactions of an organization." },
+                { term: "ROLAP", def: "Relational OLAP. Works directly with relational databases." },
+                { term: "MOLAP", def: "Multi-dimensional OLAP. Extends OLAP functionality to multi-dimensional DBMS." },
+                { term: "ROLLUP", def: "An extension of GROUP BY that creates subtotals and grand totals." },
+                { term: "CUBE", def: "Generates subtotals for all combinations of grouping columns." },
+                { term: "PIVOT", def: "Allows you to write a cross-tabulation; aggregate results and rotate rows into columns." },
+                { term: "Data Mining", def: "Analyzing massive amounts of data to uncover hidden trends, patterns, and relationships." },
+                { term: "Classification", def: "Used to retrieve important and relevant information about data and metadata." },
+                { term: "Clustering", def: "Used to identify data that are like each other." },
+                { term: "Regression", def: "Used to identify and analyze the relationship between variables." },
+                { term: "Association Rules", def: "Used to help find the association between two or more Items. Discovers a hidden pattern." }
+            ],
+            "Roles, Security & Backup": [
+                { term: "Data Administrator (DA)", def: "Management-oriented role controlling overall corporate data resources. Builds logical design." },
+                { term: "Database Administrator (DBA)", def: "Technical orientation. Responsible for design, implementation, maintenance, security of physical structures." },
+                { term: "Users (Security)", def: "People or programs performing actions on database objects. Granted ID for authentication." },
+                { term: "Privileges", def: "Rights of users to manipulate objects (SELECT, INSERT, DELETE, UPDATE, etc.)." },
+                { term: "Roles (Security)", def: "Named collections of database access privileges." },
+                { term: "GRANT", def: "Provides access/privileges on database objects to users." },
+                { term: "REVOKE", def: "Removes privileges from a specific user/role." },
+                { term: "db_owner", def: "Fixed-database role. Can perform all configuration/maintenance activities and drop database." },
+                { term: "Physical Backups", def: "Backups of physical files (data files, control files, logs)." },
+                { term: "Logical Backups", def: "Contain logical data (tables, stored procedures) exported from DBMS." },
+                { term: "Transaction Log", def: "Keeps track of all transactions that update the database. Used for recovery." },
+                { term: "Checkpoint", def: "A mechanism where all previous logs are removed from system and stored permanently in storage disk." },
+                { term: "Deferred Update", def: "Transaction operations do not immediately update the physical database; only transaction log is updated until commit." },
+                { term: "Immediate Update", def: "Database is immediately updated by transaction operations during execution." }
+            ],
+            "Big Data, NoSQL & MongoDB Commands": [
+                { term: "Big Data", def: "Large volumes of data that exceed limits of conventional software. Characterized by Volume, Velocity, Variety." },
+                { term: "Key-Value Database", def: "Simplest NoSQL model. Stores data as collection of key-value pairs." },
+                { term: "Column-Oriented Databases", def: "Optimizes read operations by storing data in relational tables per column, not per row." },
+                { term: "Graph Databases", def: "Based on graph theory (nodes, edges, properties). Excels at tracking highly interrelated data." },
+                { term: "Document-Oriented Databases", def: "Stores data in tagged documents (XML, JSON, BSON) in key-value pairs." },
+                { term: "MongoDB", def: "Cross-platform, open-source, document-oriented database. Stores data in flexible JSON documents." },
+                { term: "Collection", def: "Equivalent to a Table in SQL." },
+                { term: "Document", def: "Equivalent to a Row in SQL." },
+                { term: "Field", def: "Equivalent to a Column in SQL." },
+                { term: "insertOne()", def: "MongoDB method that adds a single document to a collection." },
+                { term: "insertMany()", def: "MongoDB method that inserts multiple documents into a collection." },
+                { term: "deleteOne()", def: "MongoDB method that deletes a single document matching a specified filter." },
+                { term: "updateOne()", def: "MongoDB method that updates a single document matching a filter." },
+                { term: "$set Operator (MongoDB)", def: "Sets the value of a field. If field doesn't exist, it's created." },
+                { term: "$unset Operator (MongoDB)", def: "Removes a specified key altogether." },
+                { term: "find()", def: "MongoDB method used to perform queries. Returns a subset of documents in a collection." },
+                { term: "$lt / $gt (MongoDB)", def: "Query conditionals for Less than / Greater than." },
+                { term: "Cloud Computing", def: "Delivery of different services through the Internet (storage, servers, databases, etc.)." },
+                { term: "Public Cloud", def: "Infrastructure built by third-party to sell services to general public (AWS, Azure)." },
+                { term: "Private Cloud", def: "Internal cloud built by an organization for its own needs." },
+                { term: "Hybrid Cloud", def: "Combination of private and public cloud." },
+                { term: "SaaS", def: "Software as a Service. Turnkey applications running in the cloud (Office 365, Google Docs)." },
+                { term: "PaaS", def: "Platform as a Service. Capability to build/deploy applications using provider's infrastructure." },
+                { term: "IaaS", def: "Infrastructure as a Service. Ability to provision resources (storage, servers) on demand." }
+            ]
+        };
+
+        // --- GLOBAL STATE ---
+        let allTerms = [];
+        let currentCardIndex = 0;
+        let isFlipped = false;
+        let quizQuestions = [];
+        let currentQuestionIndex = 0;
+        let quizScore = 0;
+
+        // --- INITIALIZATION ---
+        window.onload = function() {
+            initData();
+            renderReviewer();
+            loadCard(0); // Load first card immediately
+            createPetals();
+        };
+
+        function initData() {
+            // Flatten data for flashcards and quiz
+            for (const category in databaseData) {
+                databaseData[category].forEach(item => {
+                    // Combine term and syntax for flashcard front/quiz answer if syntax exists
+                    const combinedTerm = item.syntax ? `${item.term} (Syntax)` : item.term;
+
+                    allTerms.push({
+                        term: item.term,
+                        // Use combined term for flashcard front, but only original term for quiz answer
+                        displayTerm: combinedTerm,
+                        def: item.def,
+                        syntax: item.syntax || null,
+                        category: category
+                    });
+                });
+            }
+        }
+
+        function switchTab(tabId) {
+            // Hide all sections
+            document.getElementById('reviewer').classList.add('hidden');
+            document.getElementById('flashcards').classList.add('hidden');
+            document.getElementById('quizzes').classList.add('hidden');
+
+            // Remove active class from buttons
+            document.getElementById('btn-reviewer').classList.remove('active');
+            document.getElementById('btn-flashcards').classList.remove('active');
+            document.getElementById('btn-quizzes').classList.remove('active');
+
+            // Show selected
+            document.getElementById(tabId).classList.remove('hidden');
+            document.getElementById('btn-' + tabId).classList.add('active');
+
+            // Init specific logic
+            if (tabId === 'flashcards') loadCard(currentCardIndex);
+            if (tabId === 'quizzes') {
+                if (quizQuestions.length === 0 || quizQuestions.length !== allTerms.length) startQuiz();
+            }
+        }
+
+        // --- REVIEWER LOGIC ---
+        function renderReviewer() {
+            const container = document.getElementById('reviewer-content');
+            container.innerHTML = '';
+
+            for (const [category, items] of Object.entries(databaseData)) {
+                const section = document.createElement('div');
+                section.className = 'sakura-card p-6';
+
+                let tableRows = items.map(item => {
+                    const definitionContent = item.syntax
+                        ? `<p>${item.def}</p><p class="mt-2 font-bold text-pink-700">Syntax/Example:</p><pre>${item.syntax}</pre>`
+                        : item.def;
+
+                    return `
+                    <tr class="border-b border-pink-100 last:border-0 hover:bg-pink-50 transition-colors">
+                        <td class="py-3 px-4 font-bold text-pink-600 align-top w-1/3">${item.term}</td>
+                        <td class="py-3 px-4 text-gray-700 align-top">${definitionContent}</td>
+                    </tr>
+                `;
+                }).join('');
+
+                section.innerHTML = `
+                    <h3 class="text-xl font-bold text-gray-800 mb-4 border-b-2 border-pink-200 pb-2">${category}</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-pink-100 text-pink-800">
+                                    <th class="py-2 px-4 rounded-tl-lg">Term / Syntax</th>
+                                    <th class="py-2 px-4 rounded-tr-lg">Definition / Details</th>
+                                </tr>
+                            </thead>
+                            <tbody>${tableRows}</tbody>
+                        </table>
+                    </div>
+                `;
+                container.appendChild(section);
+            }
+        }
+
+        function filterReviewer() {
+            const input = document.getElementById('search-reviewer').value.toLowerCase();
+            const sections = document.getElementById('reviewer-content').children;
+
+            for (let section of sections) {
+                const rows = section.getElementsByTagName('tr');
+                let hasVisibleRow = false;
+
+                // Start from 1 to skip header
+                for (let i = 1; i < rows.length; i++) {
+                    const term = rows[i].cells[0].textContent.toLowerCase();
+                    const def = rows[i].cells[1].textContent.toLowerCase();
+                    if (term.includes(input) || def.includes(input)) {
+                        rows[i].style.display = "";
+                        hasVisibleRow = true;
+                    } else {
+                        rows[i].style.display = "none";
+                    }
+                }
+                section.style.display = hasVisibleRow ? "" : "none";
+            }
+        }
+
+        // --- FLASHCARD LOGIC ---
+        function loadCard(index) {
+            currentCardIndex = index;
+            const item = allTerms[currentCardIndex];
+
+            const cardInner = document.getElementById('card-inner');
+            // Reset flip
+            cardInner.style.transform = "rotateY(0deg)";
+            isFlipped = false;
+
+            // Prepare back content: Definition + Syntax (if present)
+            const backContent = item.syntax
+                ? `${item.def}<p class='mt-4 text-sm font-bold text-pink-700'>Syntax/Example:</p><pre>${item.syntax}</pre>`
+                : item.def;
+
+            // Content update with small delay to prevent seeing swap
+            setTimeout(() => {
+                document.getElementById('card-front').textContent = item.displayTerm;
+                document.getElementById('card-back').innerHTML = backContent;
+                document.getElementById('card-counter').textContent = `${currentCardIndex + 1} / ${allTerms.length}`;
+            }, 200);
+        }
+
+        function flipCard() {
+            const cardInner = document.getElementById('card-inner');
+            if (isFlipped) {
+                cardInner.style.transform = "rotateY(0deg)";
+            } else {
+                cardInner.style.transform = "rotateY(180deg)";
+            }
+            isFlipped = !isFlipped;
+        }
+
+        function nextCard() {
+            if (currentCardIndex < allTerms.length - 1) {
+                loadCard(currentCardIndex + 1);
+            } else {
+                loadCard(0); // Loop back
+            }
+        }
+
+        function prevCard() {
+            if (currentCardIndex > 0) {
+                loadCard(currentCardIndex - 1);
+            } else {
+                loadCard(allTerms.length - 1); // Loop to end
+            }
+        }
+
+        // --- QUIZ LOGIC ---
+        function startQuiz() {
+            // Generate questions equal to total terms
+            quizQuestions = allTerms.map(item => {
+                const correctTerm = item.term; // Use the base term/syntax for the answer
+
+                // Generate 3 random wrong answers (terms only)
+                const wrongAnswers = [];
+                const allTermsList = allTerms.map(t => t.term);
+
+                while(wrongAnswers.length < 3) {
+                    const randomTerm = allTermsList[Math.floor(Math.random() * allTermsList.length)];
+                    // Ensure the random term is not the correct answer and not already in the list
+                    if (randomTerm !== correctTerm && !wrongAnswers.includes(randomTerm)) {
+                        wrongAnswers.push(randomTerm);
+                    }
+                }
+
+                return {
+                    // Question is the exact definition
+                    question: item.def,
+                    correct: correctTerm,
+                    options: [...wrongAnswers, correctTerm].sort(() => Math.random() - 0.5) // Shuffle
+                };
+            }).sort(() => Math.random() - 0.5); // Shuffle question order
+
+            currentQuestionIndex = 0;
+            quizScore = 0;
+            showQuestion();
+            document.getElementById('quiz-result-view').classList.add('hidden');
+            document.getElementById('quiz-question-view').classList.remove('hidden');
+            document.getElementById('q-score').textContent = 0;
+            document.getElementById('q-total').textContent = quizQuestions.length;
+        }
+
+        function showQuestion() {
+            const q = quizQuestions[currentQuestionIndex];
+            document.getElementById('q-current').textContent = currentQuestionIndex + 1;
+            document.getElementById('q-text').textContent = q.question;
+
+            const optionsContainer = document.getElementById('q-options');
+            optionsContainer.innerHTML = '';
+
+            q.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 rounded-lg border-2 border-pink-100 hover:bg-pink-50 hover:border-pink-300 transition-all font-medium text-gray-700";
+                btn.textContent = opt;
+                btn.onclick = () => checkAnswer(opt, q.correct);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selected, correct) {
+            const options = document.getElementById('q-options').children;
+            let correctBtn, selectedBtn;
+
+            for (let btn of options) {
+                btn.disabled = true; // Disable all
+                if (btn.textContent === correct) {
+                    btn.classList.add('bg-green-100', 'border-green-400', 'text-green-800');
+                    correctBtn = btn;
+                }
+                if (btn.textContent === selected) selectedBtn = btn;
+            }
+
+            if (selected === correct) {
+                quizScore++;
+                document.getElementById('q-score').textContent = quizScore;
+            } else {
+                selectedBtn.classList.add('bg-red-100', 'border-red-400', 'text-red-800');
+            }
+
+            // Next question after delay
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < quizQuestions.length) {
+                    showQuestion();
+                } else {
+                    endQuiz();
+                }
+            }, 1500);
+        }
+
+        function endQuiz() {
+            document.getElementById('quiz-question-view').classList.add('hidden');
+            document.getElementById('quiz-result-view').classList.remove('hidden');
+            document.getElementById('final-score').textContent = quizScore;
+            document.getElementById('final-total').textContent = quizQuestions.length;
+        }
+
+        function restartQuiz() {
+            startQuiz();
+        }
+
+        // --- ANIMATION EFFECTS ---
+        function createPetals() {
+            const container = document.getElementById('petals-container');
+            const petalCount = 15; // Number of petals
+
+            for (let i = 0; i < petalCount; i++) {
+                const petal = document.createElement('div');
+                petal.classList.add('petal');
+                petal.style.left = Math.random() * 100 + 'vw';
+                petal.style.animationDuration = Math.random() * 5 + 5 + 's';
+                petal.style.width = Math.random() * 10 + 10 + 'px';
+                petal.style.height = petal.style.width;
+                container.appendChild(petal);
+            }
+        }
+
+    </script>
+</body>
+</html>
